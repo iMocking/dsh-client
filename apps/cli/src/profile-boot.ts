@@ -180,6 +180,14 @@ export interface RunProfileOptions {
   patchFiles: readonly string[]
   /** The invocation's inner arguments, handed to the tree through `ctx.cmdlineArgs`. */
   args: readonly string[]
+  /**
+   * Mount the config hot-reload chain after boot (the Cordis HMR service plus
+   * `cordis.patch.yml` watchers). Defaults to true for every CLI surface.
+   * Embedding shells without Node's `--expose-internals` — Electron's main
+   * process — cannot construct the HMR service, and their user config edits
+   * are restart-applied anyway, so they pass `false`.
+   */
+  watchUserConfig?: boolean
 }
 
 /**
@@ -262,10 +270,14 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
   // setup is still in flight — a signal, or a fast one-shot's appExit. Loader
   // presence and fiber state own liveness; the initial check skips a tree
   // that already exited, and the catch below re-checks for an exit that
-  // landed mid-setup. Watching is unconditional: a one-shot surface exits
-  // through its bounded shutdown, which disposes the watchers before the
-  // loop drains.
-  if (!signalShutdown.signal.aborted
+  // landed mid-setup. Watching is unconditional on CLI surfaces: a one-shot
+  // surface exits through its bounded shutdown, which disposes the watchers
+  // before the loop drains. Embedding shells opt out with
+  // `watchUserConfig: false` (Electron's main process has no
+  // `--expose-internals`, which the HMR service requires, and their config
+  // edits are restart-applied anyway).
+  if (options.watchUserConfig !== false
+    && !signalShutdown.signal.aborted
     && ctx.fiber.state === FiberState.ACTIVE
     && ctx.get('loader') !== undefined) {
     try {

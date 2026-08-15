@@ -55,6 +55,7 @@ To update a vendored package from upstream:
 
 1. In the upstream workspace, note `git rev-parse HEAD` of the relevant submodule.
 2. Copy the package's `src/` (and `bin.js`, `README.md`, `LICENSE` if changed) over the vendored directory.
+13. **`loader/src/config/tree.ts` bare-import fallback resolves against the config-tree base**: environments without Node's internal ESM loader (Electron's main process - ModuleLoader.fromInternal() returns undefined there) previously fell back to a bare import(name) resolved against the loader bundle, failing every entry. The fallback now resolves bare entry names through createRequire anchored at the tree's baseUrl (the profile directory), mirroring the internal.import(name, baseUrl) path, with the dynamic node:url import kept inside the branch so the browser bundle never executes it. Covered by apps/desktop/tests/tree-import-fallback.spec.ts.
 3. Re-apply the local modifications listed above (or drop them if upstream made them unnecessary — update the log either way).
 4. Update the version and commit hash in the manifest table.
 5. Run `pnpm install && pnpm run test && pnpm run build` at the repo root.

@@ -41,6 +41,11 @@
       "@deepseek-ai/dsh-invariants": ["./packages/runtime-diagnostics/invariants/src/index.ts"],
       "@deepseek-ai/dsh-tool-call-timeout-policy": ["./packages/guard/timeout-policy/src"],
       "@deepseek-ai/dsh-tool-call-timeout-policy/invariant": ["./packages/guard/timeout-policy/src/invariant.ts"],
+      // The dsh launcher's embedding subpaths (the Electron desktop app imports
+      // the same in-process profile boot the CLI bin uses). The bare package
+      // name stays unmapped: no consumer imports the CLI's own root.
+      "@deepseek-ai/dsh/profile-boot": ["./apps/cli/src/profile-boot.ts"],
+      "@deepseek-ai/dsh/process-shutdown": ["./apps/cli/src/process-shutdown.ts"],
       "@deepseek-ai/dsh-typert-registry": ["./packages/typert/registry/src/index.ts"],
       "@deepseek-ai/dsh-typert-registry/client": ["./packages/typert/registry/src/client/index.ts"],
       "@deepseek-ai/dsh-api-gateway": ["./packages/api/gateway/src/index.ts"],

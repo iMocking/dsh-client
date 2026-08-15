@@ -81,6 +81,14 @@ describe('manifest round-trip', () => {
     expect(() => readProfileManifest('t', dir)).toThrow('must hold a JSON object')
     expect(() => readProfileManifest('t', join(dir, 'nope'))).toThrow('failed to read profile manifest')
   })
+
+  it('tolerates the UTF-8 byte-order mark a Windows editor may add', () => {
+    const dir = tmp()
+    writeProfileManifest(dir, { name: 'p', dsh: { profile: { bundles: ['a'] } } })
+    const path = join(dir, 'package.json')
+    writeFileSync(path, `\uFEFF${readFileSync(path, 'utf8')}`)
+    expect(readProfileManifest('t', dir).dsh?.profile?.bundles).toEqual(['a'])
+  })
 })
 
 describe('resolveBundleDir', () => {

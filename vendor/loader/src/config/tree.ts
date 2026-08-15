@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { composeError, Context } from '@deepseek-ai/cordis'
 import { isNonNullable, type Dict } from '@deepseek-ai/cosmokit'
 import { Entry, type EntryOptions } from './entry.ts'
@@ -156,6 +157,21 @@ export abstract class EntryTree {
       } else if (name.startsWith('.')) {
         return await import(/* @vite-ignore */new URL(name, this.ctx.baseUrl).href)
       } else {
+        // No internal loader: browser shells inject one before any entry
+        // exists (so this branch never runs there), and plain Node exposes
+        // the cascaded loader. Embeddings without internals — Electron's
+        // main process — must still resolve bare entry names against the
+        // config tree's base, exactly like the internal.import path above:
+        // a bare import() here would resolve against this bundle instead
+        // and fail every entry. createRequire follows the same node_modules
+        // walk as CJS from the base directory; the dynamic node:url import
+        // stays inside the branch so the browser bundle never executes it.
+        const baseUrl = this.ctx.baseUrl
+        if (baseUrl !== undefined) {
+          const { pathToFileURL } = await import('node:url')
+          const resolved = createRequire(new URL('./__dsh_anchor__.js', baseUrl)).resolve(name)
+          return await import(/* @vite-ignore */pathToFileURL(resolved).href)
+        }
         return await import(/* @vite-ignore */name)
       }
     }, getOuterStack)

@@ -255,6 +255,16 @@ export function healProfilesModuleFallback(installAnchor: string, home: string =
 }
 
 /**
+ * Parse UTF-8 JSON, tolerating a leading byte-order mark a Windows editor
+ * may write into a hand-edited manifest.
+ * @param raw - the file text read as UTF-8.
+ * @returns the parsed JSON value.
+ */
+function parseJsonTolerant(raw: string): unknown {
+  return JSON.parse(raw.charCodeAt(0) === 0xFEFF ? raw.slice(1) : raw)
+}
+
+/**
  * Read a profile's manifest.
  * @param binName - the diagnostic prefix on the thrown error.
  * @param dir - the profile directory.
@@ -269,7 +279,7 @@ export function readProfileManifest(binName: string, dir: string): ProfileManife
     throw new Error(`${binName}: failed to read profile manifest ${path}: ${String(error)}`)
   }
   // The field checks below validate the file data before trusting the parse type.
-  const parsed = JSON.parse(raw) as ProfileManifest | null
+  const parsed = parseJsonTolerant(raw) as ProfileManifest | null
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error(`${binName}: profile manifest ${path} must hold a JSON object`)
   }
@@ -387,7 +397,7 @@ export function loadProfile(
   const bundles = manifest.dsh?.profile?.bundles ?? []
   const layers = bundles.map((packageName): ProfileLayer => {
     const packageDir = resolveBundleDir(binName, packageName, installAnchor, dir)
-    const bundleManifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8')) as ProfileManifest
+    const bundleManifest = parseJsonTolerant(readFileSync(join(packageDir, 'package.json'), 'utf8')) as ProfileManifest
     const declared = bundleManifest.dsh?.bundle?.patch
     if (declared === undefined) {
       throw new Error(`${binName}: profile bundle ${JSON.stringify(packageName)} declares no dsh.bundle in its package.json`)

@@ -38,3 +38,7 @@ apps/web/dist/
 worktrees/
 .agents/worktrees/
 .typert-*/
+
+# Desktop packaging artifacts (installers, deploy staging) - never committed.
+apps/desktop/release/
+apps/desktop/release-deploy/

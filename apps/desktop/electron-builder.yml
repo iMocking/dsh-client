@@ -1,0 +1,41 @@
+# electron-builder configuration for the DeepSeek Harness desktop app.
+# Produces NSIS (Windows), dmg (macOS), and AppImage (Linux) installers in release/.
+appId: ai.deepseek.harness
+productName: DeepSeek Harness
+# The packaging runs from a `pnpm deploy` directory that excludes
+# devDependencies (electron itself), so the exact runtime version must be
+# pinned here rather than derived from node_modules.
+electronVersion: 43.4.0
+directories:
+  output: release
+# The packaging icon: build/icon.png is generated from the project's fish
+# favicon by scripts/generate-icon.mjs (electron-builder derives ico/icns).
+icon: build/icon.png
+files:
+  - lib/**
+  - package.json
+# No asar: electron-builder 26.x writes NO index records for asarUnpack files,
+# so nothing under app.asar can reach them (Electron cannot redirect), and the
+# profile boot additionally heals $DSH_HOME/profiles/node_modules with
+# junctions that need real filesystem targets. A plain directory layout makes
+# require() and junctions both work natively.
+asar: false
+# The host tree ships as plain workspace packages; nothing here needs a
+# node-gyp rebuild (native landlock-run is Linux-only and not part of the
+# packaged dependency graph on Windows/macOS).
+npmRebuild: false
+win:
+  target:
+    - nsis
+  artifactName: dsh-desktop-${version}-${arch}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  target:
+    - dmg
+  category: public.app-category.developer-tools
+linux:
+  target:
+    - AppImage
+  category: Development

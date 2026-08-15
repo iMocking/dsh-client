@@ -14,8 +14,21 @@
   "bin": {
     "dsh": "lib/bin.js"
   },
+  "exports": {
+    "./package.json": "./package.json",
+    "./profile-boot": {
+      "types": "./lib/types/profile-boot.d.ts",
+      "default": "./lib/profile-boot.js"
+    },
+    "./process-shutdown": {
+      "types": "./lib/types/process-shutdown.d.ts",
+      "default": "./lib/process-shutdown.js"
+    }
+  },
   "files": [
     "lib/*.js",
+    "lib/types/profile-boot.d.ts",
+    "lib/types/process-shutdown.d.ts",
     "config"
   ],
   "license": "MIT",
